@@ -33,8 +33,9 @@ function warnings(spots, d, g) {
   const w = [], has = id => spots.some(s => s.id === id), m = d.getMonth() + 1, wd = d.getDay();
   if (has('guishan') && (m === 12 || m < 3)) w.push('龜山島 12 月到 2 月不開放登島，這天改成在外澳海邊看牠。');
   else if (has('guishan') && wd === 3) w.push('龜山島週三只開放學術團體登島，換一天比較好。');
-  if (has('museum') && wd === 3) w.push('蘭陽博物館週三休館，換一天比較好。');
-  if (has('memorial') && wd === 1) w.push('宜蘭設治紀念館多半週一休館，出發前先確認。');
+  if (has('museum') && wd === 3) w.push('蘭陽博物館週三休館，遇國定假日才開。先確認這天是不是國定假日，不是就換一天。');
+  if (has('memorial') && wd === 1) w.push('宜蘭設治紀念館週一休館，換一天比較好。');
+  else if (has('memorial') && new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() === d.getDate()) w.push('宜蘭設治紀念館每月最後一天休館，換一天比較好。');
   if (has('taiping') && spots.length > 1) w.push('太平山來回要一整天，建議單獨排一天。');
   if (g.end > 1320) w.push('這天太滿了，拿掉一個地方，或多留一天。');
   return w;
