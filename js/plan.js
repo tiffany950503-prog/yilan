@@ -29,13 +29,18 @@ function simulate(spots) {
   }
   return { rows, spots, start, end: up5(t + (prev ? prev.go : 0)) };
 }
+// 除夕的國曆日期（2027 到 2036 年），到期前要再補
+const EVES = ['2027-02-05', '2028-01-25', '2029-02-12', '2030-02-02', '2031-01-22', '2032-02-10', '2033-01-30', '2034-02-18', '2035-02-07', '2036-01-27'];
 function warnings(spots, d, g) {
-  const w = [], has = id => spots.some(s => s.id === id), m = d.getMonth() + 1, wd = d.getDay();
+  const w = [], has = id => spots.some(s => s.id === id), m = d.getMonth() + 1, wd = d.getDay(), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+  const eve = EVES.includes(isoDate(d)), beforeEve = EVES.includes(isoDate(next));
   if (has('guishan') && (m === 12 || m < 3)) w.push('龜山島 12 月到 2 月不開放登島，這天改成在外澳海邊看牠。');
   else if (has('guishan') && wd === 3) w.push('龜山島週三只開放學術團體登島，換一天比較好。');
-  if (has('museum') && wd === 3) w.push('蘭陽博物館週三休館，遇國定假日才開。先確認這天是不是國定假日，不是就換一天。');
-  if (has('memorial') && wd === 1) w.push('宜蘭設治紀念館週一休館，換一天比較好。');
-  else if (has('memorial') && new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() === d.getDate()) w.push('宜蘭設治紀念館每月最後一天休館，換一天比較好。');
+  if (has('museum') && (eve || beforeEve)) w.push(`蘭陽博物館${eve ? '除夕' : '除夕前一日'}休館，換一天比較好。`);
+  else if (has('museum') && wd === 3) w.push('蘭陽博物館週三休館，遇國定假日才開。先確認這天是不是國定假日，不是就換一天。');
+  if (has('memorial') && eve) w.push('宜蘭設治紀念館除夕休館，換一天比較好。');
+  else if (has('memorial') && wd === 1) w.push('宜蘭設治紀念館週一休館，換一天比較好。');
+  else if (has('memorial') && next.getDate() === 1) w.push('宜蘭設治紀念館每月最後一天休館，換一天比較好。');
   if (has('taiping') && spots.length > 1) w.push('太平山來回要一整天，建議單獨排一天。');
   if (g.end > 1320) w.push('這天太滿了，拿掉一個地方，或多留一天。');
   return w;
