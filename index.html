@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>蘭陽線：宜蘭 3D 觀光導覽</title>
+<meta name="claude:search" content="宜蘭觀光導覽網站。沿著海岸鐵路搭 3D 火車，從頭城、礁溪、宜蘭、羅東、冬山到蘇澳，在立體地圖上選車站、走近看景點，再排出一到三天的行程，做成一張可以存下來的旅票。A 3D travel guide and trip planner for Yilan, Taiwan.">
+<meta name="description" content="搭一班 3D 火車認識宜蘭：選車站、走近看景點、排行程，最後帶走一張旅票。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4a63">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Chiron+GoRound+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+</head>
+<body data-view="sea" data-hour="noon">
+<div id="stage"><canvas id="scene" aria-label="宜蘭海岸鐵路的 3D 場景，可以拖曳轉動視角"></canvas></div>
+<div class="shade" aria-hidden="true"></div>
+<div id="pins"></div>
+
+<header>
+  <a href="#sea" class="brand">蘭陽線</a>
+  <nav id="chips" aria-label="切換車站"></nav>
+  <div class="links"><button id="openInfo" type="button">旅遊資訊</button><a href="#plan" id="tripLink">我的行程</a></div>
+</header>
+
+<main id="ui">
+  <section id="v-sea" aria-labelledby="h-sea">
+    <div class="lead">
+      <h1 id="h-sea" tabindex="-1">沿著海，<br>進宜蘭</h1>
+      <p>從頭城坐到蘇澳，六個車站，二十五個值得下車的地方。</p>
+      <div class="acts"><a class="btn" href="#map">選一站下車</a><button class="txt" id="look" type="button">先看火車</button></div>
+    </div>
+    <fieldset id="hours"><legend>現在是幾點</legend></fieldset>
+  </section>
+
+  <section id="v-map" aria-labelledby="h-map" hidden>
+    <h2 id="h-map" tabindex="-1">在哪一站下車</h2>
+    <div id="cards" role="radiogroup" aria-labelledby="h-map"></div>
+    <div class="acts"><a class="btn" id="alight" href="#st-toucheng"></a><a class="txt" href="#sea">回到海邊</a></div>
+  </section>
+
+  <section id="v-station" aria-labelledby="h-station" hidden><div class="paper panel" id="panel"></div></section>
+  <section id="v-spot" aria-labelledby="h-spot" hidden><div class="lead" id="spotText"></div></section>
+  <section id="v-plan" aria-labelledby="h-plan" hidden><div class="paper sheet" id="form"></div></section>
+  <section id="v-ticket" aria-labelledby="h-ticket" hidden><div id="ticket"></div></section>
+</main>
+
+<button id="back" type="button" class="btn" hidden>回到畫面</button>
+<nav id="line" aria-label="進度"></nav>
+<dialog id="info" aria-labelledby="h-info"></dialog>
+<dialog id="saved" aria-label="旅票圖片"></dialog>
+<div id="say" role="status" aria-live="polite"></div>
+<div id="load"><i></i><i></i><div><strong>蘭陽線</strong><span id="bar"></span><strong aria-hidden="true">蘭陽線</strong></div></div>
+<noscript><p class="nojs">這個導覽需要開啟 JavaScript。</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
