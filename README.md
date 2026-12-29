@@ -27,7 +27,7 @@ python3 -m http.server 8000
 | `js/terrain.js` `js/sky.js` | 地形與鐵路、天空與海 |
 | `js/landmarks.js` `js/train.js` `js/build.js` | 景點模型、列車、積木工具 |
 
-地圖依真實經緯度簡化，模型都由程式產生，沒有外部素材。裝置不支援 WebGL 時改用靜態圖片，選景點和排行程照常可用。
+地圖依真實經緯度簡化，3D 模型由程式產生。實景照片放在 `assets/photos/`，加照片的方法寫在 `js/data.js`。裝置不支援 WebGL 時改用靜態圖片，選景點和排行程照常可用。
 
 ## 請留意
 

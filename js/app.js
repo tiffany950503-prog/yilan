@@ -1,5 +1,5 @@
 // 介面與狀態。網址的 # 決定現在在哪個畫面，trip 決定行程內容。
-import { STATIONS, SPOTS, HOURS, INFO, spotsOf, spot, station } from './data.js';
+import { STATIONS, SPOTS, HOURS, INFO, spotsOf, spot, station, mapsUrl } from './data.js';
 import { schedule, SUGGEST, hhmm, isoDate, parseDate } from './plan.js';
 import { drawTicket, fmt, WD } from './ticket.js';
 
@@ -12,7 +12,7 @@ const KEY = 'lanyang-trip-v1', tomorrow = () => { const d = new Date(); d.setDat
 const trip = { picks: [], date: tomorrow(), days: 2, name: '', no: '' };
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(o.picks)) trip.picks = o.picks.filter(spot); if (/^\d{4}-\d\d-\d\d$/.test(o.date) && o.date >= today()) trip.date = o.date; if ([1, 2, 3].includes(o.days)) trip.days = o.days; for (const k of ['name', 'no']) if (typeof o[k] === 'string') trip[k] = o[k].slice(0, 20); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(trip)); } catch {} };
-let world = null, view = 'sea', at = 'toucheng', near = null, hour = 'noon', pins = [];
+let world = null, view = 'sea', at = 'toucheng', near = null, model = false, hour = 'noon', pins = [];
 const has = id => trip.picks.includes(id), plan = () => schedule(trip.picks, trip.days, trip.date);
 const dur = m => m < 60 ? `${m} 分鐘` : `${m / 60 % 1 ? (m / 60).toFixed(1) : m / 60} 小時`;
 let sayT; const say = t => { const s = $('#say'); s.textContent = t; s.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => s.classList.remove('on'), 2600); };
@@ -20,12 +20,12 @@ function toggle(id) { const on = has(id); trip.picks = on ? trip.picks.filter(x 
 
 // --- 路由 ----------------------------------------------------------------
 function route(first) {
-  const h = location.hash.slice(1); let v = 'sea'; near = null;
+  const h = location.hash.slice(1); let v = 'sea'; near = null; model = false;
   if (h === 'map' || h === 'plan') v = h; else if (h.startsWith('st-') && station(h.slice(3))) { v = 'station'; at = h.slice(3); } else if (h.startsWith('sp-') && spot(h.slice(3))) { v = 'spot'; near = h.slice(3); at = spot(near).st; } else if (h === 'ticket') v = trip.no && trip.picks.length ? 'ticket' : 'plan';
   const changed = v !== view || first; view = v; body.dataset.view = v; body.classList.remove('clean'); $('#back').hidden = true;
   for (const s of document.querySelectorAll('main section')) { const on = s.id === 'v-' + v; s.hidden = !on; if (on && changed) { s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); } }
   if (v === 'plan' && trip.picks.length && !trip.picks.some(p => spot(p).st === at)) at = spot(trip.picks[0]).st;
-  paint(); if (world) fly(); makePins();
+  paint(); if (world) fly(); makePins(); paintReal();
   if (!first) { const e = $('#h-' + v); if (e) e.focus({ preventScroll: true }); }
 }
 const fly = now => { const n = { plan: 'form' }[view] || view; world.go(n, n === 'spot' ? near : at, now); };
@@ -49,9 +49,14 @@ function paintStation() {
   const s = station(at), n = trip.picks.length, keep = $('#panel').scrollTop;
   $('#panel').innerHTML = `<div><h2 id="h-station" tabindex="-1">${s.name}</h2><p class="intro">${s.intro}</p><p class="eat"><b>吃什麼</b>　${s.eat}</p></div><ul class="spots">${spotsOf(at).map(row).join('')}</ul><div class="side"><div><b>${n ? `選了 ${n} 個地方` : '還沒選地方'}</b><p>${n ? '點名稱可以走近看。' : '按加號排進行程，點名稱走近看。'}</p></div><a class="btn" href="#plan">排行程</a></div>`; $('#panel').scrollTop = keep;
 }
+// 有實景照片的景點先看照片，可以切到 3D。照片蓋住時 3D 先暫停，省電。
+function paintReal() {
+  const p = view === 'spot' && !model && spot(near).photo, box = $('#real'), im = box.firstElementChild; if (world) world.pause(!!p); box.hidden = !p; if (!p) return;
+  const u = `assets/photos/${p.src}`; if (im.dataset.src !== p.src) { im.dataset.src = p.src; im.alt = p.alt; im.sizes = '(max-aspect-ratio:4/5) 70vh, 100vw'; im.srcset = `${u}-1000.jpg 1000w, ${u}-1800.jpg 1800w`; im.src = `${u}-1800.jpg`; }
+}
 function paintSpot() {
   const s = spot(near), on = has(near);
-  $('#spotText').innerHTML = `<h2 id="h-spot" tabindex="-1">${s.name}</h2><p>${s.text}</p><dl><dt>怎麼去</dt><dd>${s.how}</dd><dt>留多久</dt><dd>${dur(s.min)}${s.night ? '，傍晚以後來' : ''}</dd>${s.note ? `<dt>先知道</dt><dd>${s.note}</dd>` : ''}</dl><div class="acts"><button type="button" class="btn${on ? ' on' : ''}" data-pick="${s.id}" aria-pressed="${on}">${icon(on ? 'check' : 'plus')}${on ? '已在行程裡' : '加入行程'}</button><a class="txt" href="#st-${s.st}">回到${station(s.st).name}</a></div>`;
+  $('#spotText').innerHTML = `<h2 id="h-spot" tabindex="-1">${s.name}</h2><p>${s.text}</p><dl><dt>怎麼去</dt><dd>${s.how}</dd><dt>留多久</dt><dd>${dur(s.min)}${s.night ? '，傍晚以後來' : ''}</dd>${s.note ? `<dt>先知道</dt><dd>${s.note}</dd>` : ''}<dt>看實景</dt><dd><a href="${mapsUrl(s)}" target="_blank" rel="noopener">在 Google 地圖打開</a></dd></dl>${s.photo && !model ? `<p class="cap">照片：${s.photo.cap}</p>` : ''}<div class="acts"><button type="button" class="btn${on ? ' on' : ''}" data-pick="${s.id}" aria-pressed="${on}">${icon(on ? 'check' : 'plus')}${on ? '已在行程裡' : '加入行程'}</button>${s.photo ? `<button type="button" class="txt" id="swap">${model ? '看實景照片' : '看 3D 模型'}</button>` : ''}<a class="txt" href="#st-${s.st}">回到${station(s.st).name}</a></div>`;
 }
 function paintPlan() {
   const f = $('#form'), p = plan(), n = trip.picks.length, top = f.querySelector('.scroll')?.scrollTop || 0;
@@ -99,6 +104,7 @@ addEventListener('hashchange', () => route());
 document.addEventListener('click', e => { const q = s => e.target.closest(s); let b;
   if (b = q('[data-pick]')) { const id = b.dataset.pick, v = view; toggle(id); if (v !== 'plan') document.querySelector(`main section:not([hidden]) [data-pick="${id}"]`)?.focus({ preventScroll: true }); else $('#h-plan').focus({ preventScroll: true }); }
   else if (b = q('[data-st]')) { choose(b.dataset.st); $(`[data-st="${at}"]`).focus(); }
+  else if (q('#swap')) { model = !model; paintSpot(); paintReal(); $('#swap').focus(); }
   else if (q('#look')) { body.classList.add('clean'); $('#back').hidden = false; $('#back').focus(); say('拖曳可以轉動，滾輪或雙指可以拉近'); }
   else if (q('#back')) { body.classList.remove('clean'); $('#back').hidden = true; $('#look').focus(); }
   else if (q('#suggest')) { trip.picks = [...SUGGEST[trip.days]]; trip.no = ''; save(); at = spot(trip.picks[0]).st; paint(); if (world) fly(); $('#h-plan').focus({ preventScroll: true }); }
@@ -123,7 +129,7 @@ const open = () => { $('#load').classList.add('open'); setTimeout(() => $('#load
     const { createWorld } = await import('./world.js'); const q = new URLSearchParams(location.search);
     world = await createWorld($('#scene'), { onProgress: bar, lite: matchMedia('(pointer:coarse)').matches || q.has('lite'), still: reduce });
     world.onFrame = movePins; world.onPick = id => { if (view === 'station' || view === 'spot') location.hash = 'sp-' + id; }; if (!q.has('hold')) world.start(); window.__world = world;
-    if (view !== 'sea') fly(true); makePins(); if (hour !== 'noon') world.setHour(hour);
+    if (view !== 'sea') fly(true); makePins(); paintReal(); if (hour !== 'noon') world.setHour(hour);
     $('#scene').addEventListener('webglcontextlost', e => { e.preventDefault(); world.pause(true); world = null; pins = []; $('#pins').textContent = ''; body.classList.add('no3d'); });
   } catch (e) { console.warn('3D 無法啟動，改用圖片', e); world = null; body.classList.add('no3d'); bar(1); }
   setTimeout(open, reduce ? 0 : 450);

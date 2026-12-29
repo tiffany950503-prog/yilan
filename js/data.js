@@ -72,6 +72,7 @@ export const SPOTS = [
     how: '羅東站步行約 15 分鐘',
     text: '以前的貯木池，現在的水鳥池。木棧道繞著水走，舊森林鐵路的蒸汽火車頭還停在旁邊。' },
   { id: 'ldnight', st: 'luodong', name: '羅東夜市', kind: '吃喝', x: -38, z: 89, view: [0.7, 1.08, 14], min: 120, go: 9, model: 'night2', night: true,
+    photo: { src: 'ldnight', alt: '羅東中正街，兩旁是直式招牌、服飾攤和雨棚，有人騎腳踏車、有人提著菜走過', cap: '白天的羅東中正街，2026 年 12 月 28 日拍攝' },
     how: '羅東站步行約 9 分鐘',
     text: '繞著中山公園的一圈攤位，全宜蘭最熱鬧的晚上。卜肉、包心粉圓、羊肉湯都在這裡。' },
   { id: 'ncfta', st: 'luodong', name: '傳藝園區', kind: '文化', x: 6, z: 74, view: [-0.4, 1.05, 18], turn: 0.55, min: 180, go: 20, model: 'temple',
@@ -135,6 +136,11 @@ export const INFO = [
     ['秋', '農曆七月底是頭城搶孤。留意颱風消息。'],
     ['冬', '多雨，帶傘。正好泡礁溪溫泉，平原上的水田休耕放水，會變成一面鏡子。'] ] },
 ];
+// 實景照片放 assets/photos/<src>-1800.jpg 和 <src>-1000.jpg，再到上面的景點加 photo: { src, alt, cap }
+// Google 地圖用官方搜尋網址，不需要金鑰；點開可以看街景和大家拍的照片。
+const TOWN = { guishan: '頭城鎮', ncfta: '五結鄉', taiping: '大同鄉', toucheng: '頭城鎮', jiaoxi: '礁溪鄉', yilan: '宜蘭市', luodong: '羅東鎮', dongshan: '冬山鄉', suao: '蘇澳鎮', dsriver: '五結鄉' };
+const ASK = { ncfta: '國立傳統藝術中心 宜蘭傳藝園區', taiping: '太平山國家森林遊樂區', dsriver: '冬山河親水公園', dsstation: '冬山火車站', cold: '蘇澳冷泉公園' };
+export const mapsUrl = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ASK[s.id] || s.name} 宜蘭縣${TOWN[s.id] || TOWN[s.st]}`);
 export const spotsOf = id => SPOTS.filter(s => s.st === id);
 export const spot = id => SPOTS.find(s => s.id === id);
 export const station = id => STATIONS.find(s => s.id === id);

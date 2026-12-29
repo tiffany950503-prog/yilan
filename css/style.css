@@ -11,7 +11,8 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;p
 svg.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.25em}
 
 #stage{position:fixed;inset:0}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene.drag{cursor:grabbing}
-.no3d #stage{background:url(../assets/fallback.jpg) center/cover}.no3d #scene,.no3d #pins,.no3d #look,.no3d #hours{display:none}
+.no3d #stage{background:url(../assets/fallback.jpg) center/cover}.no3d #scene,.no3d #pins,.no3d #look,.no3d #hours,.no3d #swap{display:none}
+#real{position:fixed;inset:0;background:var(--sea);animation:fade .7s both}#real img{width:100%;height:100%;object-fit:cover;object-position:50% 72%;display:block}@keyframes fade{from{opacity:0}}#spotText .cap{font-size:14px;margin-top:10px}
 .shade{position:fixed;inset:0;pointer-events:none;transition:opacity .8s;background:linear-gradient(0deg,rgba(4,30,42,.72),rgba(4,30,42,.30) 26%,transparent 52%),linear-gradient(180deg,rgba(4,30,42,.42),transparent 17%)}
 body[data-view=sea] .shade,body[data-view=spot] .shade{background:linear-gradient(0deg,rgba(4,30,42,.66),transparent 34%),linear-gradient(78deg,rgba(4,30,42,.68),rgba(4,30,42,.36) 34%,transparent 56%),linear-gradient(180deg,rgba(4,30,42,.40),transparent 17%)}
 .clean .shade,.clean main,.clean #line{opacity:0;pointer-events:none;visibility:hidden}
@@ -79,7 +80,7 @@ dialog{border:0;padding:0;margin:auto;width:min(720px,calc(100% - 32px));max-hei
  #v-ticket{padding:64px 14px 8px}.tk{grid-template-columns:minmax(0,1fr);min-height:0}.win{margin:14px 14px 10px;min-height:22vh}.tb{padding:4px 18px 12px}.tb ol{max-height:17vh}.tb h2{margin-top:8px}.stub{border-left:0;border-top:3px dotted #8b979a;flex-direction:row;padding:10px 20px}.stub>div{display:flex;align-items:center;gap:8px}.stub b{font-size:40px}.stub svg{width:60px}
  #line a,#line li>span{padding:9px 6px;font-size:14px}#line svg{width:44px;margin-left:-22px;height:11px;top:11px}#pins button{font-size:14px;padding:3px 8px 4px}#info{padding:18px 18px 24px}#info dl{grid-template-columns:76px 1fr}
 }
-@media(max-width:800px),(max-aspect-ratio:4/5){body[data-view=spot] .shade{background:linear-gradient(0deg,rgba(4,30,42,.90),rgba(4,30,42,.78) 38%,transparent 60%),linear-gradient(180deg,rgba(4,30,42,.42),transparent 17%)}}
+@media(max-width:800px),(max-aspect-ratio:4/5){#real{bottom:36%}#real img{object-position:50% 60%}body[data-view=spot] .shade{background:linear-gradient(0deg,rgba(4,30,42,.90),rgba(4,30,42,.78) 38%,transparent 60%),linear-gradient(180deg,rgba(4,30,42,.42),transparent 17%)}}
 @media(max-height:640px) and (min-width:801px){.panel p.intro{display:none}.lead h1{font-size:52px}#hours :checked~span small{display:none}}
 @media(max-height:480px){main section{justify-content:flex-start;overflow-y:auto;padding-top:70px;pointer-events:auto}#v-sea,#v-map{justify-content:flex-end;padding-top:0;pointer-events:none}#v-sea{align-items:flex-end}.lead h1{font-size:40px}#hours legend{display:none}#hours label{min-height:36px}#v-map h2{margin-bottom:6px}#cards button{min-height:0}#ticket{max-height:none}.tk{min-height:300px}.panel p{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
